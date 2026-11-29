@@ -362,6 +362,8 @@ public final class MainActivity extends Activity implements PoseEngine.Listener,
             }
 
             if (points == null) {
+                detector.resetMotionTracking();
+                resetAdviceSession();
                 stateText.setText(getString(R.string.stand_in_frame));
                 return;
             }
@@ -756,7 +758,11 @@ public final class MainActivity extends Activity implements PoseEngine.Listener,
             goingUpAdviceSpoken = false;
         }
 
-        if (!adviceSpeechEnabled || !r.poseReliable) return;
+        if (!r.poseReliable || !r.gripAttached) {
+            readyAdviceSpoken = false;
+            return;
+        }
+        if (!adviceSpeechEnabled) return;
 
         double avgAngle = (r.leftAngle + r.rightAngle) * 0.5;
 
@@ -797,7 +803,7 @@ public final class MainActivity extends Activity implements PoseEngine.Listener,
 
     private String stateName(PullupDetector.Result r) {
         if (!r.calibrated) return getString(R.string.calibration);
-        if (!r.poseReliable) return getString(R.string.show_body_and_hang);
+        if (!r.poseReliable || !r.gripAttached) return getString(R.string.show_body_and_hang);
         switch (r.state) {
             case DOWN: return getString(R.string.can_start);
             case GOING_UP: return getString(R.string.going_up);
